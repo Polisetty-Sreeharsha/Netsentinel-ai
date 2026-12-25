@@ -1,0 +1,32 @@
+lab:
+  name: netsentinel
+  topology_file: lab/netsentinel.clab.yml
+  addressing_file: lab/addressing.yaml
+  data_plane_subnet: 10.0.0.0/8
+
+episodes:
+  runs_dir: experiments/runs
+  baseline_seconds: 60
+  fault_seconds: 90
+  recovery_seconds: 90
+  duration_jitter_seconds: 15
+
+faults:
+  dead_resolver_ip: 10.20.0.250
+  packet_loss:
+    train_pcts: [5, 10, 15, 20, 25, 30]
+    param_holdout_pcts: [35, 40]
+    burst_variant:
+      loss_pct: 20
+      corr_pct: 50
+  high_latency:
+    train_delay_ms: [100, 200, 300, 400]
+    param_holdout_delay_ms: [500, 600]
+    jitter_min_ms: 0
+    jitter_max_ms: 50
+  router_down:
+    default_targets: [r2, r3, r4]
+    include_core_r1: true
+  mtu_mismatch:
+    side_a_mtu: 1400
+    side_b_mtu: 1500
