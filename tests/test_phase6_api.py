@@ -101,3 +101,42 @@ def test_incident_detail_and_transitions(tmp_path: Path) -> None:
     assert client.post(f"/api/incidents/{inc_id}/transition", json={"to_status": "open"}).status_code == 400
     assert client.post("/api/incidents/9999/transition", json={"to_status": "closed"}).status_code == 404
     assert client.get("/api/models").json()["models"][0]["version"] == "rf_test"
+
+
+def test_model_metrics_algorithm_schema_fallback(tmp_path: Path) -> None:
+    db_path = tmp_path / "alg_schema.db"
+    db_url = f"sqlite:///{db_path}"
+    sf = init_db(create_db_engine(db_url))
+    t0 = datetime(2026, 12, 25, 18, 7, 17, tzinfo=timezone.utc)
+    metrics_payload = {
+        "version": "rf_alg",
+        "algorithm": "random_forest",
+        "val_macro_f1": 0.875,
+        "val_weighted_f1": 0.925,
+        "candidates": {
+            "random_forest": {
+                "macro_f1": 0.875,
+                "weighted_f1": 0.925,
+                "labels": ["healthy", "link_down"],
+                "report": {},
+                "confusion_matrix": [[4, 0], [0, 2]],
+            }
+        },
+    }
+    with sf() as s:
+        s.add(
+            ModelRecord(
+                version="rf_alg",
+                algorithm="random_forest",
+                artifact_path=str(tmp_path / "missing.joblib"),
+                metrics_json=metrics_payload,
+                trained_at=t0,
+            )
+        )
+        s.commit()
+    client = TestClient(create_app(database_url=db_url))
+    h = client.get("/api/health").json()
+    assert h["model"]["macro_f1"] == 0.875
+    m = client.get("/api/models").json()["models"][0]
+    assert m["metrics"]["best_model"] == "random_forest"
+    assert m["metrics"]["candidates"]["random_forest"]["confusion_matrix"] == [[4, 0], [0, 2]]

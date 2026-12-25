@@ -34,6 +34,7 @@ from storage.models import (
     ProbeResult,
 )
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
@@ -75,13 +76,30 @@ def _load_latest_ospf(s: Session) -> dict[int, list[OspfNeighbor]]:
 
 
 def _read_model_metrics(rec: ModelRecord) -> dict[str, Any]:
-    companion = Path(rec.artifact_path).with_suffix(".metrics.json")
-    if companion.exists():
-        try:
-            return json.loads(companion.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            return {}
-    return {}
+    data: dict[str, Any] = {}
+    raw = Path(rec.artifact_path)
+    for companion in (raw.with_suffix(".metrics.json"), (REPO_ROOT / raw).with_suffix(".metrics.json")):
+        if companion.exists():
+            try:
+                loaded = json.loads(companion.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    data = loaded
+                    break
+            except (OSError, json.JSONDecodeError):
+                continue
+    if not data and isinstance(rec.metrics_json, dict):
+        data = dict(rec.metrics_json)
+    if data:
+        data = dict(data)
+        cands = data.get("candidates") or {}
+        best_name = data.get("best_model") or data.get("algorithm") or getattr(rec, "algorithm", None)
+        if (not best_name or best_name not in cands) and cands:
+            best_name = max(cands, key=lambda k: float((cands[k] or {}).get("macro_f1", -1.0)))
+        if best_name:
+            data["best_model"] = best_name
+        if data.get("val_macro_f1") is None and best_name in cands:
+            data["val_macro_f1"] = (cands[best_name] or {}).get("macro_f1")
+    return data
 
 
 def _serialize_incident_summary(s: Session, inc: Incident, dev_map: dict[int, Device]) -> dict[str, Any]:
@@ -149,8 +167,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
             ).first()
             rec = s.scalar(select(ModelRecord).order_by(ModelRecord.trained_at.desc()).limit(1))
             metrics = _read_model_metrics(rec) if rec else {}
-            best_name = metrics.get("best_model")
-            best_f1 = (metrics.get("candidates", {}).get(best_name, {}) or {}).get("macro_f1") if best_name else None
+            best_name = metrics.get("best_model") or metrics.get("algorithm")
+            best_f1 = metrics.get("val_macro_f1")
+            if best_f1 is None and best_name:
+                best_f1 = (metrics.get("candidates", {}).get(best_name, {}) or {}).get("macro_f1")
             return {
                 "ok": True,
                 "device_count": len(devices),

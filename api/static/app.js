@@ -173,10 +173,10 @@
     const box = document.getElementById("scorecard-body");
     const m = data.models?.[0];
     if (!m) { box.innerHTML = `<div class="sub">No trained model found.</div>`; return; }
-    const best = m.metrics?.best_model;
+    const best = m.metrics?.best_model || m.metrics?.algorithm;
     const res = m.metrics?.candidates?.[best];
     document.getElementById("scorecard-sub").textContent = `${m.version} (${best || "model"})`;
-    if (!res) { box.innerHTML = `<div class="sub">Companion .metrics.json not found for ${esc(m.version)}.</div>`; return; }
+    if (!res) { box.innerHTML = `<div class="sub">No candidate metrics found for ${esc(m.version)}.</div>`; return; }
     const labels = res.labels || [];
     let html = `<table><thead><tr><th>Class</th><th>Prec</th><th>Rec</th><th>F1</th><th>Support</th></tr></thead><tbody>` +
       labels.map((lbl) => {

@@ -69,6 +69,8 @@ def evaluate_window(
     episode_id: str | None = None,
     feature_version: str = f"{FEATURE_VERSION}_live",
     resolve_healthy_streak: int = 2,
+    require_probes: bool = False,
+    require_metrics: bool = False,
 ) -> dict[str, Any]:
     is_sqlite = session.bind is not None and session.bind.dialect.name == "sqlite"
     lo, hi = _db_ts(window_start, is_sqlite), _db_ts(window_end, is_sqlite)
@@ -78,8 +80,14 @@ def evaluate_window(
     metrics = session.scalars(select(InterfaceMetric).where(InterfaceMetric.observed_at >= lo, InterfaceMetric.observed_at <= hi)).all()
     ospf = session.scalars(select(OspfNeighbor).where(OspfNeighbor.observed_at >= lo, OspfNeighbor.observed_at <= hi)).all()
 
-    if not probes and not metrics:
-        return {"skipped": True, "healthy_streak": healthy_streak}
+    if (not probes and not metrics) or (require_probes and not probes) or (require_metrics and not metrics):
+        return {
+            "skipped": True,
+            "skip_reason": "warmup_missing_stream" if (probes or metrics) else "no_data",
+            "has_probes": bool(probes),
+            "has_metrics": bool(metrics),
+            "healthy_streak": healthy_streak,
+        }
 
     feats = build_window_features(events=events, probes=probes, metrics=metrics, ospf_rows=ospf)
     feature_names: list[str] = bundle["feature_names"]
@@ -146,6 +154,8 @@ def evaluate_window(
         "incident_id": inc.id if inc else None,
         "incident_status": inc.status if inc else None,
         "top_candidates": [(c["device_name"], c["score"]) for c in candidates[:3]],
+        "has_probes": bool(probes),
+        "has_metrics": bool(metrics),
         "healthy_streak": new_streak,
     }
 
@@ -219,6 +229,8 @@ def main() -> int:
     signal.signal(signal.SIGINT, _sig)
     signal.signal(signal.SIGTERM, _sig)
     streak = 0
+    seen_probes = False
+    seen_metrics = False
     while not stop:
         now = utc_now()
         ep_id = read_active_episode_id(cfg.runs_dir)
@@ -233,9 +245,20 @@ def main() -> int:
                 healthy_streak=streak,
                 episode_id=ep_id,
                 resolve_healthy_streak=args.resolve_streak,
+                require_probes=not seen_probes,
+                require_metrics=not seen_metrics,
             )
             streak = res["healthy_streak"]
-        if not res["skipped"]:
+        seen_probes = seen_probes or bool(res.get("has_probes"))
+        seen_metrics = seen_metrics or bool(res.get("has_metrics"))
+        if res["skipped"]:
+            if res.get("skip_reason") == "warmup_missing_stream":
+                logger.info(
+                    "Warmup skip (has_probes=%s has_metrics=%s) — waiting for initial collector ticks",
+                    res.get("has_probes"),
+                    res.get("has_metrics"),
+                )
+        else:
             logger.info(
                 "Live pred=%s (%.2f) action=%s inc=%s(%s) top=%s",
                 res["predicted_class"],

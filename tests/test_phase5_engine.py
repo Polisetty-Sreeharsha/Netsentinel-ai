@@ -130,3 +130,27 @@ def test_incident_correlation_and_probe_verified_recovery(tmp_path: Path) -> Non
         transition_incident(s, incident_id=inc5.id, to_status="closed", actor="operator", note="verified")
         with pytest.raises(ValueError):
             transition_incident(s, incident_id=inc5.id, to_status="open", actor="operator")
+
+
+def test_inference_warmup_skips_missing_metrics(tmp_path: Path) -> None:
+    from engine.inference import evaluate_window
+
+    sf = init_db(create_db_engine(f"sqlite:///{tmp_path / 'warmup.db'}"))
+    t0 = datetime(2026, 12, 25, 18, 40, 0, tzinfo=timezone.utc)
+    with sf() as s:
+        _r1, _r2, _r3, _dns, ca, _a, _b, _c = _seed_mini_mesh(s)
+        s.add(ProbeResult(source_id=ca.id, target="10.20.0.20", protocol="icmp", observed_at=t0, success=True, rtt_ms=0.2))
+        s.commit()
+        res = evaluate_window(
+            s,
+            {"version": "stub", "feature_names": [], "model": None},
+            window_start=t0 - timedelta(seconds=5),
+            window_end=t0 + timedelta(seconds=5),
+            expected_routers=3,
+            topology_version=1,
+            healthy_streak=0,
+            require_metrics=True,
+        )
+        assert res["skipped"] is True
+        assert res["skip_reason"] == "warmup_missing_stream"
+        assert res["has_probes"] is True and res["has_metrics"] is False
