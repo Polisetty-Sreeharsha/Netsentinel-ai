@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetSentinel AI — Network Fault &amp; RCA Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div id="brand-dot" class="brand-dot"></div>
+      <div>
+        <h1>NetSentinel AI</h1>
+        <div class="sub">FRR OSPF Mesh &middot; Fault Classification &middot; Topology RCA &middot; Probe-Verified Recovery</div>
+      </div>
+    </div>
+    <div class="top-controls">
+      <span id="model-pill" class="pill info">Model: loading&hellip;</span>
+      <span id="conn-pill" class="pill">Connecting&hellip;</span>
+      <button id="toggle-poll" class="active">Auto 3s: ON</button>
+      <button id="btn-refresh">Refresh</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="label">Active Incidents</div><div id="kpi-active" class="val">0</div><div id="kpi-total" class="hint">0 total</div></div>
+    <div class="kpi"><div class="label">Reporting Routers</div><div id="kpi-routers" class="val">&ndash;</div><div id="kpi-ifdown" class="hint">0 ifaces down</div></div>
+    <div class="kpi"><div class="label">OSPF Full Neighbors</div><div id="kpi-ospf" class="val">&ndash;</div><div class="hint">4-router mesh target: 12</div></div>
+    <div class="kpi"><div class="label">Latest Prediction</div><div id="kpi-pred" class="val">&ndash;</div><div id="kpi-pred-conf" class="hint">&ndash;</div></div>
+    <div class="kpi"><div class="label">Best Val Macro F1</div><div id="kpi-f1" class="val">&ndash;</div><div id="kpi-model-ver" class="hint">&ndash;</div></div>
+  </section>
+
+  <div id="active-banner" class="banner">
+    <span id="banner-text">Checking network status&hellip;</span>
+    <span id="banner-actions"></span>
+  </div>
+
+  <main class="grid-main">
+    <section class="card">
+      <div class="card-head">
+        <h2>Live Topology &amp; Root-Cause Overlay</h2>
+        <span id="topo-badge" class="pill ok">All nodes clear</span>
+      </div>
+      <svg id="topo-svg" viewBox="0 0 760 390" role="img" aria-label="NetSentinel 8-node topology"></svg>
+      <div class="legend">
+        <span class="l-up">Up</span>
+        <span class="l-deg">Degraded / OSPF non-Full</span>
+        <span class="l-down">Down / Missing Telemetry</span>
+        <span class="l-rca">Active RCA Candidate Ring</span>
+      </div>
+      <div id="node-inspector" class="node-inspector">Click any node in the graph to inspect status, OSPF peers, and RCA score terms.</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Incidents &amp; Operator Lifecycle</h2>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="active">Active</button>
+          <button class="filter-btn" data-filter="resolved">Resolved</button>
+        </div>
+      </div>
+      <div id="inc-list" class="inc-list"></div>
+      <div class="detail-box">
+        <div id="inc-detail-head" class="sub">Select an incident to inspect RCA candidates, evidence, and audit transitions.</div>
+        <div id="inc-candidates" style="margin-top:8px;"></div>
+        <div class="ops-box">
+          <input id="op-note" type="text" placeholder="Operator note (optional, recorded in transition audit log)" />
+          <div class="ops-btns">
+            <button data-tx="acknowledged" class="btn-warn" disabled>Acknowledge</button>
+            <button data-tx="mitigating" class="btn-warn" disabled>Mitigating</button>
+            <button data-tx="resolved" class="btn-ok" disabled>Resolve</button>
+            <button data-tx="closed" disabled>Close</button>
+            <button data-tx="open" class="btn-crit" disabled>Reopen</button>
+          </div>
+          <div id="op-msg" class="sub"></div>
+        </div>
+        <div id="inc-timeline" class="timeline"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="grid-bottom">
+    <div class="card">
+      <div class="card-head">
+        <h2>Live Telemetry Feed</h2>
+        <div class="filters">
+          <button id="tab-probes" class="active">Probes</button>
+          <button id="tab-events">FRR Events</button>
+        </div>
+      </div>
+      <div id="telemetry-body" class="scroll-tbl"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>ML Model Scorecard</h2>
+        <span id="scorecard-sub" class="sub"></span>
+      </div>
+      <div id="scorecard-body" class="scroll-tbl"></div>
+    </div>
+  </section>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
