@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.sqlite
+*.db
+lab/clab-*/
+*.log
+experiments/runs/
+ml/artifacts/
+.DS_Store
+lab/logs/
