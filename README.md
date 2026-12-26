@@ -1,10 +1,139 @@
 # NetSentinel AI
 
-AI-assisted network log analysis, fault classification, topology-based root-cause ranking, and probe-verified recovery in an isolated Containerlab + FRRouting lab.
+AI-assisted network log analysis, fault classification, topology-based root-cause ranking, and probe-verified recovery in an isolated **Containerlab + FRRouting (FRR)** lab.
 
-## Quick Start (Phase 1 Lab)
-~~~bash
+> **Academic Project**  
+> **Author:** Polisetty Sreeharsha  
+> **Roll No:** 2520030123  
+> **University:** KLH University (2nd Year, B.Tech CSE)  
+> **Term / Course:** 2-2 Term — CNNP Project  
+
+---
+
+## Overview
+
+Modern networks generate thousands of routing logs and probe metrics every minute, making manual fault isolation slow. **NetSentinel AI** automates this workflow on a real 4-router OSPF mesh running inside Docker containers:
+
+1. **Monitors** live FRR routing logs, interface/OSPF states, and active user probes (ICMP, DNS, HTTP).
+2. **Classifies** the current network state using a trained **Random Forest** model (`healthy`, `link_down`, `router_down`, `packet_loss`, `high_latency`, `dns_failure`).
+3. **Ranks** the most likely root-cause nodes using topology-aware scoring.
+4. **Verifies recovery** by keeping incidents open until probes, interfaces, and OSPF neighbors return to healthy states for consecutive windows (`--resolve-streak 2`).
+5. **Visualizes** everything in a real-time FastAPI web dashboard.
+
+---
+
+## Architecture & Lab Topology
+
+The virtual lab is built with **Containerlab** and **FRRouting (FRR)**:
+
+- **Core Routers:** `r1`, `r2`, `r3`, `r4` (4-router OSPF full mesh — target: 12 FULL neighbor adjacencies)
+- **Services:** `dns`, `http`
+- **Clients:** `client-a`, `client-b`
+
+### Pipeline Stages
+1. **Lab & Fault Injection (`lab/`, `fault_injector/`)** — Spins up the FRR mesh and injects controlled, reversible faults.
+2. **Telemetry Collectors (`collectors/`, `normalizer/`, `storage/`)** — Collects FRR logs (`log_collector.py`), ICMP/DNS/HTTP probes (`probe_runner.py`), and interface/OSPF counters (`counter_poller.py`) into SQLite via SQLAlchemy.
+3. **Feature Engineering & ML (`features/`, `ml/`, `experiments/`)** — Aggregates live telemetry into time windows and classifies faults with a Random Forest model (Validation Macro F1: **`0.8750`**).
+4. **RCA & Incident Engine (`engine/`)** — Correlates alerts, computes ranked topology-based root-cause scores, and gates incident resolution on probe-verified recovery.
+5. **API & Dashboard (`api/`)** — FastAPI backend serving a live NOC dashboard with auto-refresh.
+
+---
+
+## Tech Stack
+
+- **Language:** Python 3.14
+- **Networking / Lab:** Containerlab, Docker, FRRouting (OSPF)
+- **Backend & Storage:** FastAPI, SQLAlchemy, SQLite
+- **Machine Learning:** scikit-learn (Random Forest)
+- **Frontend:** HTML, CSS, JavaScript (served via FastAPI static files)
+- **Environment:** WSL2 (Ubuntu) + VS Code
+
+---
+
+## Project Structure
+
+```text
+netsentinel/
+├── api/                  # FastAPI backend and live web dashboard (static/)
+├── collectors/           # Log collector, active probe runner, counter poller
+├── engine/               # Inference loop, incident lifecycle, topology RCA
+├── experiments/          # Dataset generation and experiment runners
+├── fault_injector/       # Config-driven fault scenarios and safe cleanup
+├── features/             # Windowed feature extraction for ML
+├── lab/                  # Containerlab topology, FRR configs, up/down scripts
+├── ml/                   # Model training script and validation metrics JSON
+├── normalizer/           # FRR routing log parser
+├── scripts/              # One-command demo launcher (run_demo.sh)
+├── storage/              # SQLAlchemy models, SQLite setup, seeding
+└── tests/                # Unit tests for phases 2–6
+```
+
+---
+
+## Prerequisites
+
+- **Ubuntu (WSL2 on Windows)** or Linux
+- **Docker Engine** & **Containerlab**
+- **Python 3.14** (or 3.11+) with virtual environment (`.venv`)
+
+---
+
+## How to Run
+
+### 1. Clone the repository & activate the environment
+```bash
+git clone [https://github.com/Polisetty-Sreeharsha/Netsentinel-ai.git](https://github.com/Polisetty-Sreeharsha/Netsentinel-ai.git)
+cd Netsentinel-ai
+source .venv/bin/activate
+```
+
+### 2. Start the Containerlab network
+```bash
 ./lab/up.sh
 ./lab/verify_baseline.sh
-./lab/down.sh
-~~~
+sudo chmod 0644 lab/logs/r*/frr.log
+```
+*(If the lab is already running, check with `docker ps --format "table {{.Names}}\t{{.Status}}"`.)*
+
+### 3. Launch the full stack (one command)
+```bash
+./scripts/run_demo.sh
+```
+This starts all 5 background services: `log_collector`, `probe_runner`, `counter_poller`, `inference`, and `api`.
+
+### 4. Open the Dashboard
+Open your browser and go to:
+```text
+[http://127.0.0.1:8000](http://127.0.0.1:8000)
+```
+
+### 5. (Optional) Inject a live fault in a second terminal
+```bash
+source .venv/bin/activate
+python -m fault_injector.runner --help
+```
+
+### 6. Stop everything cleanly
+- Press **`Ctrl + C`** in the `./scripts/run_demo.sh` terminal to stop collectors, inference, and the API.
+- Run `./lab/down.sh` when you want to tear down the Containerlab containers.
+
+---
+
+## Dashboard Features
+
+- **KPI Summary Bar:** Active incidents, reporting routers (`4/4`), OSPF FULL neighbors (`12`), latest ML prediction with confidence, and best validation macro F1 (`0.8750`).
+- **Live Topology & Root-Cause Overlay:** Interactive node graph showing link/node health and glowing `#1` / `#2` RCA suspect rings.
+- **Incidents & Operator Lifecycle:** Active/resolved incident list, RCA score breakdowns, audit logs, and manual controls (`Acknowledge`, `Mitigating`, `Resolve`, `Close`, `Reopen`).
+- **Live Telemetry Feed:** Real-time tabs for **Probes** (ICMP/DNS/HTTP RTT & status) and **FRR Events**.
+- **ML Model Scorecard:** Per-class precision, recall, F1 score, and validation confusion matrix.
+
+---
+
+## Testing
+
+The project includes unit tests covering fault injection, collectors, ML pipeline, RCA/incident engine, and FastAPI endpoints (`26/26` passing):
+
+```bash
+source .venv/bin/activate
+pytest
+```
