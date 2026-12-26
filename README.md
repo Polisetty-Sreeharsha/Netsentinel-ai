@@ -107,7 +107,7 @@ Open your browser and go to:
 [http://127.0.0.1:8000](http://127.0.0.1:8000)
 ```
 
-### 5. (Optional) Inject a live fault in a second terminal
+### 5. Inject a live fault in a second terminal
 ```bash
 source .venv/bin/activate
 python -m fault_injector.runner --help
