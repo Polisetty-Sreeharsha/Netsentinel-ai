@@ -1,12 +1,17 @@
+<div align="center">
+
 # NetSentinel AI
 
-**AI-assisted network log analysis, fault classification, topology-based root-cause ranking, and probe-verified recovery** in an isolated Containerlab + FRRouting (FRR) lab.
+**AI-assisted network log analysis, fault classification, topology-based root-cause ranking, and probe-verified recovery**  
+in an isolated Containerlab + FRRouting (FRR) lab.
 
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?style=flat-square&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Containerlab-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/ML-Random_Forest-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
 ![FRRouting](https://img.shields.io/badge/Routing-FRR_OSPF-444444?style=flat-square)
+
+</div>
 
 | Detail | Information |
 | :--- | :--- |
