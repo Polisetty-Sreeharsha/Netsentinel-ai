@@ -13,12 +13,12 @@ in an isolated Containerlab + FRRouting (FRR) lab.
 
 </div>
 
-| Detail | Information |
-| :--- | :--- |
-| **Author** | Polisetty Sreeharsha |
-| **Roll Number** | `2520030123` |
-| **Program** | 2nd Year, B.Tech CSE — **KLH University** |
-| **Term / Course** | 2-2 Term · CNNP Project |
+<br>
+
+![Author](https://img.shields.io/badge/Author-Polisetty_Sreeharsha-1f2937?style=flat-square&labelColor=374151)
+![Roll No](https://img.shields.io/badge/Roll_No-2520030123-0f766e?style=flat-square&labelColor=374151)
+![University](https://img.shields.io/badge/KLH_University-2nd_Year_B.Tech_CSE-1d4ed8?style=flat-square&labelColor=374151)
+![Course](https://img.shields.io/badge/2--2_Term-CNNP_Project-4338ca?style=flat-square&labelColor=374151)
 
 ## Overview
 
