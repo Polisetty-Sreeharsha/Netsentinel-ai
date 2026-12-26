@@ -12,9 +12,8 @@ in an isolated Containerlab + FRRouting (FRR) lab.
 ![FRRouting](https://img.shields.io/badge/Routing-FRR_OSPF-444444?style=flat-square)
 
 </div>
-
 <br>
-<div align="center">
+
 ![Author](https://img.shields.io/badge/Author-Polisetty_Sreeharsha-1f2937?style=flat-square&labelColor=374151)
 ![Roll No](https://img.shields.io/badge/Roll_No-2520030123-0f766e?style=flat-square&labelColor=374151)
 ![University](https://img.shields.io/badge/KLH_University-2nd_Year_B.Tech_CSE-1d4ed8?style=flat-square&labelColor=374151)
