@@ -12,12 +12,17 @@ in an isolated Containerlab + FRRouting (FRR) lab.
 ![FRRouting](https://img.shields.io/badge/Routing-FRR_OSPF-444444?style=flat-square)
 
 </div>
+
+<div align="center">
+
 <br>
 
-![Author](https://img.shields.io/badge/Author-Polisetty_Sreeharsha-1f2937?style=flat-square&labelColor=374151)
-![Roll No](https://img.shields.io/badge/Roll_No-2520030123-0f766e?style=flat-square&labelColor=374151)
-![University](https://img.shields.io/badge/KLH_University-2nd_Year_B.Tech_CSE-1d4ed8?style=flat-square&labelColor=374151)
-![Course](https://img.shields.io/badge/2--2_Term-CNNP_Project-4338ca?style=flat-square&labelColor=374151)
+<img src="https://img.shields.io/badge/Author-Polisetty_Sreeharsha-1f2937?style=flat-square&labelColor=374151" height="26" alt="Author" />
+<img src="https://img.shields.io/badge/Roll_No-2520030123-0f766e?style=flat-square&labelColor=374151" height="26" alt="Roll No" />
+<img src="https://img.shields.io/badge/KLH_University-2nd_Year_B.Tech_CSE-1d4ed8?style=flat-square&labelColor=374151" height="26" alt="University" />
+<img src="https://img.shields.io/badge/2--2_Term-CNNP_Project-4338ca?style=flat-square&labelColor=374151" height="26" alt="Course" />
+
+</div>
 
 ## Overview
 
