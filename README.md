@@ -24,6 +24,28 @@ Modern networks generate thousands of routing logs and probe metrics every minut
 
 ## Architecture & Lab Topology
 
+```mermaid
+flowchart LR
+    subgraph Lab["Containerlab + FRR Mesh"]
+        R["r1–r4 (OSPF)"]
+        S["dns / http"]
+        C["client-a / client-b"]
+        C --- R --- S
+    end
+
+    subgraph Collectors["Collectors"]
+        L["log_collector"]
+        P["probe_runner"]
+        K["counter_poller"]
+    end
+
+    Lab --> Collectors
+    Collectors --> DB[("SQLite\n(SQLAlchemy)")]
+    DB --> ML["Feature Extractor\n+ Random Forest"]
+    ML --> RCA["Topology RCA\n& Recovery Gate"]
+    RCA --> API["FastAPI Backend\n& Live Dashboard"]
+```
+
 The virtual lab is built with **Containerlab** and **FRRouting (FRR)**:
 
 - **Core Routers:** `r1`, `r2`, `r3`, `r4` (4-router OSPF full mesh — target: 12 FULL neighbor adjacencies)
