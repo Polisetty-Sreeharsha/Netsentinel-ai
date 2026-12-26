@@ -1,0 +1,236 @@
+{
+  "version": "random_forest_20261225T180717Z",
+  "algorithm": "random_forest",
+  "artifact_path": "ml/artifacts/random_forest_20261225T180717Z.joblib",
+  "val_macro_f1": 0.875,
+  "val_weighted_f1": 0.925,
+  "candidates": {
+    "logreg_balanced": {
+      "macro_f1": 0.5833,
+      "weighted_f1": 0.75,
+      "report": {
+        "dns_failure": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "healthy": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 15.0
+        },
+        "high_latency": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "link_down": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "packet_loss": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1-score": 0.5,
+          "support": 3.0
+        },
+        "router_down": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "accuracy": 0.8,
+        "macro avg": {
+          "precision": 0.5555555555555556,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.5833333333333334,
+          "support": 30.0
+        },
+        "weighted avg": {
+          "precision": 0.7333333333333333,
+          "recall": 0.8,
+          "f1-score": 0.75,
+          "support": 30.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          15,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          3,
+          0
+        ]
+      ],
+      "labels": [
+        "dns_failure",
+        "healthy",
+        "high_latency",
+        "link_down",
+        "packet_loss",
+        "router_down"
+      ]
+    },
+    "random_forest": {
+      "macro_f1": 0.875,
+      "weighted_f1": 0.925,
+      "report": {
+        "dns_failure": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "healthy": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 15.0
+        },
+        "high_latency": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "link_down": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "packet_loss": {
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1-score": 0.75,
+          "support": 3.0
+        },
+        "router_down": {
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.5,
+          "support": 3.0
+        },
+        "accuracy": 0.9333333333333333,
+        "macro avg": {
+          "precision": 0.9333333333333332,
+          "recall": 0.8888888888888888,
+          "f1-score": 0.875,
+          "support": 30.0
+        },
+        "weighted avg": {
+          "precision": 0.9600000000000001,
+          "recall": 0.9333333333333333,
+          "f1-score": 0.925,
+          "support": 30.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          15,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          1
+        ]
+      ],
+      "labels": [
+        "dns_failure",
+        "healthy",
+        "high_latency",
+        "link_down",
+        "packet_loss",
+        "router_down"
+      ]
+    }
+  },
+  "holdouts": {}
+}
